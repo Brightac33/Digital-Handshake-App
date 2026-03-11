@@ -1,0 +1,65 @@
+.kycCard {
+  max-width: 500px;
+  margin: 2rem auto;
+  text-align: center;
+}
+
+.stepper {
+  display: flex;
+  justify-content: space-between;
+  margin: 2rem 0;
+  position: relative;
+}
+
+.stepper::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--border-glass);
+  z-index: 0;
+}
+
+.step {
+  background: var(--bg-secondary);
+  border: 2px solid var(--border-glass);
+  padding: 0.5rem 1rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  z-index: 1;
+  transition: var(--transition-smooth);
+}
+
+.step.active {
+  border-color: var(--accent-primary);
+  background: var(--bg-primary);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+}
+
+.content {
+  margin-top: 2rem;
+  min-height: 200px;
+}
+
+.uploadBox {
+  border: 2px dashed var(--border-glass);
+  border-radius: 16px;
+  padding: 3rem;
+  margin: 1.5rem 0;
+  color: var(--text-secondary);
+  transition: var(--transition-smooth);
+}
+
+.uploadBox:hover {
+  border-color: var(--accent-primary);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.successIcon {
+  font-size: 4rem;
+  color: var(--success);
+  margin-bottom: 1rem;
+}

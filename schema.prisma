@@ -1,0 +1,93 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id               String      @id @default(cuid())
+  email            String      @unique
+  firstName        String?
+  lastName         String?
+  passwordHash     String?     // For secure login
+  twoFactorSecret  String?     // For TOTP 2FA
+  phone            String?
+  kycStatus        String      @default("TIER_1") // TIER_1, TIER_2, TIER_3
+  bankLinked       Boolean     @default(false)
+  handshakeScore   Int         @default(75)
+  createdAt        DateTime    @default(now())
+  
+  licenses         License[]
+  createdAgreements Agreement[] @relation("CreatedAgreements")
+  signedAgreements  Signature[]
+}
+
+model License {
+  id          String   @id @default(cuid())
+  type        String   // e.g. "Contractor", "Locksmith", "CDL"
+  identifier  String   // License number
+  state       String?  // Jurisdiction
+  expiry      DateTime?
+  user        User     @relation(fields: [userId], references: [id])
+  userId      String
+}
+
+model Agreement {
+  id            String      @id @default(cuid())
+  title         String
+  description   String
+  status        String      @default("PENDING") // PENDING, ACTIVE, COMPLETED, DISPUTED
+  value         Float?
+  deadline      DateTime?
+  recipientEmail String?
+  blockchainHash String?
+  createdAt     DateTime    @default(now())
+  
+  creator       User        @relation("CreatedAgreements", fields: [creatorId], references: [id])
+  creatorId     String
+  
+  milestones    Milestone[]
+  signatures    Signature[]
+  payments      Payment[]
+  disputes      Dispute[]
+}
+
+model Milestone {
+  id          String    @id @default(cuid())
+  title       String
+  amount      Float
+  status      String    @default("PENDING") // PENDING, APPROVED, RELEASED
+  agreement   Agreement @relation(fields: [agreementId], references: [id])
+  agreementId String
+}
+
+model Signature {
+  id          String    @id @default(cuid())
+  timestamp   DateTime  @default(now())
+  ipAddress   String?
+  agreement   Agreement @relation(fields: [agreementId], references: [id])
+  agreementId String
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+}
+
+model Payment {
+  id              String    @id @default(cuid())
+  amount          Float
+  escrowStatus    String    @default("HELD") // HELD, RELEASED, REFUNDED
+  stripeReference String?
+  agreement       Agreement @relation(fields: [agreementId], references: [id])
+  agreementId     String
+}
+
+model Dispute {
+  id          String    @id @default(cuid())
+  description String
+  evidenceUrl String?
+  createdAt   DateTime  @default(now())
+  agreement   Agreement @relation(fields: [agreementId], references: [id])
+  agreementId String
+}
